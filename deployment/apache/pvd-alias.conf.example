@@ -1,0 +1,9 @@
+# Add this snippet inside the EXISTING VirtualHost for your application domain.
+# Keep the existing DocumentRoot, index.php and login unchanged.
+Alias "/pvd/" "/CHANGE/THIS/PATH/olive.pvd/web/"
+
+<Directory "/CHANGE/THIS/PATH/olive.pvd/web">
+    Options -Indexes +FollowSymLinks
+    AllowOverride All
+    Require all granted
+</Directory>

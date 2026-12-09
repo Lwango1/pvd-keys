@@ -1,0 +1,64 @@
+OLIVE PVD — APPLICATION WEB
+
+Les utilisateurs ouvrent l’application dans leur navigateur; aucune installation
+de l’application n’est requise sur leurs ordinateurs. La version web fournit
+la messagerie privée, les groupes, les pièces jointes et les rapports. Les
+appels audio/vidéo ne sont pas inclus.
+
+STRUCTURE
+- web\ : fichiers publics PHP, CSS et JavaScript.
+- config.php : configuration de l’application et connexion à la base.
+- database\ : schémas SQLite/MariaDB et migration de rapports.
+- storage\ : base SQLite et fichiers téléversés; ne pas supprimer ni publier.
+- deployment\ : exemples de configuration serveur.
+- .env : paramètres privés de cette installation; ne pas publier.
+
+ESSAI LOCAL SUR CE PC
+PHP 8 doit être installé avec PDO SQLite, mbstring et fileinfo. Double-cliquez
+sur lancer-serveur-web.bat : le script démarre le serveur PHP local sur le port
+7380 si nécessaire et ouvre l’application dans le navigateur par défaut.
+Gardez la fenêtre du serveur ouverte; Ctrl+C l’arrête. Le serveur PHP intégré
+est réservé aux essais locaux et ne doit pas être exposé au réseau ou à Internet.
+
+La base SQLite est créée automatiquement dans storage\olive_pvd.sqlite au
+premier lancement. Le premier visiteur crée le compte administrateur initial.
+Les données de chaque installation restent dans son propre fichier SQLite.
+
+INSTALLATION SUR LE SERVEUR
+1. Copiez le projet sur le serveur, hors du répertoire public. Le paquet de
+   déploiement ne contient pas les bases SQLite ni les fichiers téléversés.
+2. Pour une nouvelle installation SQLite, créez le .env depuis le modèle avec
+   `cp deployment/server-sqlite.env.example .env`. Si un .env existe déjà,
+   sauvegardez-le et vérifiez-le avant toute modification; ne le remplacez
+   pas à l’aveugle. Vérifiez DB_DRIVER=sqlite et
+   DB_SQLITE_PATH=storage/olive_pvd.sqlite.
+3. Le PHP utilisé par le site web doit disposer de pdo_sqlite, mbstring et
+   fileinfo. Le compte système utilisé par PHP/Apache doit pouvoir écrire dans
+   storage, y compris storage\uploads et storage\reports.
+4. Configurez Apache avec le fragment
+   deployment\apache\pvd-alias.conf.example dans le VirtualHost EXISTANT
+   de votre domaine. Remplacez les chemins fictifs par les chemins absolus du
+   serveur. Ne remplacez pas le portail Olive Keys ni son DocumentRoot.
+5. Vérifiez la configuration Apache, rechargez le service et ouvrez l’URL
+   définie par APP_BASE_URL dans le .env du serveur. Utilisez HTTPS.
+6. Au premier accès, créez le compte administrateur, puis celui des autres
+   utilisateurs. Utilisez un mot de passe administrateur d’au moins 12
+   caractères.
+
+La base SQLite et les fichiers dans storage contiennent les données de
+l’application. Faites-en des sauvegardes régulières. Ne copiez pas une base
+SQLite active pendant qu’elle est en cours d’écriture; utilisez une procédure
+de sauvegarde SQLite appropriée. Pour plusieurs utilisateurs actifs en même
+temps, MariaDB est préférable; le schéma se trouve dans database\schema.sql.
+
+RAPPORTS ET FICHIERS
+L’administrateur peut importer des fichiers CSV, PDF, Excel (.xlsx/.xls), Word
+(.docx/.doc) et des images JPG/PNG, jusqu’à 25 Mo. Les lignes CSV sont
+consultables et recherchables; les autres documents sont téléchargeables par
+les utilisateurs connectés. Réglez upload_max_filesize à au moins 25M et
+post_max_size au-dessus de 25M.
+
+ACCÈS AU SITE
+Configurez le DNS du domaine utilisé pour qu’il pointe vers le serveur. Le DNS
+ne démarre pas le site et ne configure pas son port. Pour un accès permanent
+sous /pvd/, utilisez Apache et l’Alias configuré.

@@ -1,0 +1,4 @@
+ALTER TABLE reports
+    ADD COLUMN file_path VARCHAR(48) NULL,
+    ADD COLUMN file_size BIGINT UNSIGNED NULL,
+    ADD COLUMN mime_type VARCHAR(127) NULL;
